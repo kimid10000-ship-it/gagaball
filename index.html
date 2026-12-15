@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리 반 가가볼</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}
+body{margin:0;min-height:100vh;box-sizing:border-box;color:#3d4f6b;font-family:Jua,'Malgun Gothic',sans-serif;letter-spacing:.02em;
+ background:radial-gradient(circle at 12% 8%,#fff4b8 0,#fff4b800 34%),radial-gradient(circle at 92% 92%,#fff1a6 0,#fff1a600 32%),linear-gradient(#b9e3ff,#e6f6ff);
+ display:flex;flex-wrap:wrap;gap:22px;justify-content:center;padding:18px}
+canvas{width:min(100%,92vh,720px);aspect-ratio:1;align-self:flex-start;border-radius:28px;box-shadow:0 8px 0 #94cbee,0 16px 26px #5ea8d633}
+aside{width:min(100%,330px);box-sizing:border-box;background:#fffdf1;border:4px solid #ffe28a;border-radius:26px;padding:6px 18px 16px;box-shadow:0 7px 0 #f3d067}
+h2,h3{color:#2f86cc}
+input,button{font:inherit;padding:10px 15px;border:0;border-radius:999px;box-sizing:border-box;margin:0 0 7px}
+input{width:100%;background:#fff;border:3px solid #cdeaff;color:#3d4f6b;outline:none}
+input:focus{border-color:#ffd54a}
+button{background:#ffd54a;color:#6b4a00;cursor:pointer;box-shadow:0 3px 0 #e4b422}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #e4b422}
+summary{cursor:pointer;margin:6px 0 8px;color:#2f86cc}
+#err{color:#e0483c}
+.teams{display:flex;gap:8px}.teams div{flex:1}
+li{line-height:1.5}
+.big{display:block;width:100%;padding:16px 18px;margin-bottom:14px;font-size:1.6rem;text-align:left;border-radius:24px}
+.big small{display:block;font-size:.85rem;margin-top:3px;opacity:.85}
+.stu{background:#8fd0ff;color:#0f4c7d;box-shadow:0 5px 0 #5fb0ea}
+.tea{background:#ffd54a;color:#6b4a00;box-shadow:0 5px 0 #e4b422}
+.ghost{background:#e9f4ff;color:#2f86cc;box-shadow:0 3px 0 #c5def2}
+#role{font-size:.95rem;margin:0 0 10px}
+#rankModal{position:fixed;inset:0;background:#2f86cc66;display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+#rankModal[hidden]{display:none}
+.rkCard{background:#fffdf1;border:4px solid #ffe28a;border-radius:26px;box-shadow:0 7px 0 #f3d067;padding:6px 20px 18px;width:100%;max-width:900px;max-height:90vh;overflow:auto;box-sizing:border-box}
+.cols{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.col{flex:1 1 220px;background:#fff;border-radius:20px;padding:10px 16px 12px}
+.col h4{margin:4px 0 2px;color:#2f86cc;font-size:1.2rem}
+.col small{display:block;margin-bottom:8px;opacity:.75}
+.col ol{margin:0;padding:0;list-style:none}
+.col li{display:flex;gap:10px;align-items:center;padding:4px 0}
+.col p{margin:6px 0}
+.no{min-width:1.7em;text-align:center;border-radius:999px;background:#e9f4ff;color:#2f86cc}
+.no.g1{background:#ffd54a;color:#6b4a00}.no.g2{background:#d3dce6;color:#44546a}.no.g3{background:#f6bf94;color:#7a4118}
+.val{margin-left:auto;color:#2f86cc}
+</style>
+</head>
+<body>
+<canvas id="c" width="640" height="640"></canvas>
+<aside>
+<h2>우리 반 가가볼</h2>
+<button id="rankBtn" class="ghost" hidden>랭킹 보기</button>
+<div id="gate">
+<div id="pick">
+<p>누구로 들어갈까요?</p>
+<button id="bStu" class="big stu">학생용<small>선생님이 알려준 서버 코드로 들어가서 게임해요</small></button>
+<button id="bTea" class="big tea">교사용<small>서버를 만들고 학생들의 경기를 관전해요</small></button>
+</div>
+<div id="pStu" hidden>
+<h3>학생용</h3>
+<input id="srv" maxlength="8" placeholder="서버 코드 (선생님이 알려줘요)">
+<button id="go">서버 들어가기</button>
+<button id="back1" class="ghost">처음으로</button>
+</div>
+<div id="pTea" hidden>
+<h3>교사용</h3>
+<input id="tsrv" maxlength="8" placeholder="서버 코드 (예: 5반, 비우면 자동)">
+<button id="mk">새 서버 만들기</button>
+<button id="goT">내 서버로 들어가기</button>
+<button id="back2" class="ghost">처음으로</button>
+</div>
+</div>
+<div id="entry" hidden>
+<h3 id="where"></h3>
+<p id="role"></p>
+<div id="stu"><input id="name" maxlength="6" placeholder="이름 (예: 3번민수)"></div>
+<input id="code" maxlength="4" inputmode="numeric" placeholder="방 코드 4자리">
+<div id="stuBtn"><button id="join">방 들어가기</button> <button id="make">방 만들기</button> <button id="cpu">컴퓨터와 하기</button></div>
+<button id="teach" hidden>방 관전하기</button>
+<button id="home" class="ghost">처음으로</button>
+</div>
+<div id="room" hidden>
+<h3 id="title"></h3>
+<div id="ctrl" hidden><button id="start">시작</button> <button id="mode"></button> <button id="less">인원 −</button> <button id="more">인원 +</button> <button id="level"></button> <button id="lobby">대기실</button></div>
+<button id="exit">방 나가기</button>
+<div id="list"></div>
+<p>이동: 방향키, 치기: Enter를 꾹 눌렀다가 떼기<br>팀전 대기실: ← 파랑팀, → 빨강팀</p>
+</div>
+<p id="err" role="alert"></p>
+</aside>
+<div id="rankModal" hidden>
+<div class="rkCard" role="dialog" aria-label="랭킹">
+<h2>우리 서버 랭킹</h2>
+<div class="cols" id="rkCols"></div>
+<p>학생 2명 이상이 함께한 판만 기록돼요.</p>
+<button id="rkClose">닫기 (Esc)</button>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id),g=$('c').getContext('2d');
+const C=320,Z=.83,BR=11,MODES=['개인전','팀전','1 대 다'],TC=['#4fa8ff','#ff6b5e'];
+let me=0,boss=false,teacher=false,code='',srv='',R=null,S={s:'lobby',p:[],b:[C,C,0],PR:16},pos={},ws;
+const tx=o=>ws.readyState===1&&ws.send(JSON.stringify(o));
+const on=(id,f)=>$(id).onclick=e=>{e.target.blur();f()};
+function pick(id){
+ for(const x of['pick','pStu','pTea'])$(x).hidden=x!==id;
+ const i=document.querySelector('#'+id+' input');if(i)i.focus();$('err').textContent='';
+}
+function enter(t,cpu){
+ if(teacher&&!$('code').value.trim()){$('err').textContent='관전할 방 코드를 써 주세요.';return}
+ tx({t,cpu,name:$('name').value||(cpu?'나':''),code:$('code').value.trim()});
+ $('err').textContent='';document.activeElement.blur();
+}
+function gate(staff,create){
+ const c=$(staff?'tsrv':'srv').value.trim();let backup;
+ if(staff)try{backup=JSON.parse(localStorage['gaga_'+c]||'null')}catch{}
+ tx({t:'server',code:c,teacher:staff,backup,create});$('err').textContent='';document.activeElement.blur();
+}
+let RANK=[];
+const CATS=[['최다 포인트','판마다 등수에 따라 받은 점수의 합',1,'점'],['최다 승리','1등(팀전은 이긴 팀)을 한 횟수',3,'승'],['최다 공격 성공','내가 친 공으로 상대를 아웃시킨 횟수',4,'번']];
+function showRank(rank){
+ RANK=rank;
+ if(teacher&&rank.length)try{localStorage['gaga_'+srv]=JSON.stringify(rank.slice(0,300))}catch{}
+ if(!$('rankModal').hidden)drawRank();
+}
+function drawRank(){
+ const box=$('rkCols');box.textContent='';
+ for(const [title,desc,i,unit] of CATS){
+  const col=el('div','',box);col.className='col';
+  el('h4',title,col);el('small',desc,col);
+  const rows=RANK.filter(r=>(r[i]||0)>0).sort((a,b)=>(b[i]||0)-(a[i]||0)||b[1]-a[1]).slice(0,10);
+  if(!rows.length){el('p','아직 기록이 없어요.',col);continue}
+  const ol=el('ol','',col);let n=0,prev=null;
+  rows.forEach((r,k)=>{
+   const v=r[i]||0;if(v!==prev)n=k+1;prev=v;
+   const li=el('li','',ol);el('span',n,li).className='no g'+n;el('span',r[0],li);el('span',v+unit,li).className='val';
+  });
+ }
+}
+function closeRank(){$('rankModal').hidden=true}
+on('cpu',()=>enter('make',true));on('level',()=>tx({t:'level'}));
+on('bStu',()=>pick('pStu'));on('bTea',()=>pick('pTea'));on('back1',()=>pick('pick'));on('back2',()=>pick('pick'));
+on('go',()=>gate(false));on('goT',()=>gate(true));on('mk',()=>gate(true,true));
+on('join',()=>enter('join'));on('make',()=>enter('make'));on('teach',()=>enter('teacher'));
+on('start',()=>tx({t:'start'}));on('mode',()=>tx({t:'mode'}));on('less',()=>tx({t:'total',s:-1}));on('more',()=>tx({t:'total',s:1}));on('lobby',()=>tx({t:'lobby'}));
+on('exit',()=>tx({t:'leave'}));on('rankBtn',()=>{drawRank();$('rankModal').hidden=false});on('rkClose',closeRank);
+$('rankModal').onclick=e=>{if(e.target.id==='rankModal')closeRank()};
+on('home',()=>location.reload());
+ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
+ws.onclose=()=>$('err').textContent='연결이 끊겼어요. 새로고침(F5) 하세요.';
+function el(tag,text,parent){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
+ws.onmessage=e=>{
+ const m=JSON.parse(e.data);
+ if(m.t==='err')$('err').textContent=m.m;
+ if(m.t==='srv'){srv=m.code;teacher=m.teacher;$('gate').hidden=true;$('entry').hidden=false;$('stu').hidden=$('stuBtn').hidden=teacher;$('teach').hidden=!teacher;$('where').textContent='서버 코드 '+srv+(m.created?' (새로 만들었어요! 학생들에게 알려 주세요)':'');$('rankBtn').hidden=false;$('code').placeholder=teacher?'관전할 방 코드 4자리':'방 코드 4자리';$('role').textContent=teacher?'교사용: 학생이 만든 방의 코드를 넣으면 관전하고 관리할 수 있어요.':'학생용: 이름을 쓰고 방을 만들거나 방 코드를 넣어요.';showRank(m.rank)}
+ if(m.t==='out'){R=null;S={s:'lobby',p:[],b:[C,C,0],PR:16};pos={};code='';boss=false;$('room').hidden=true;$('entry').hidden=false;$('code').value='';$('err').textContent='';showRank(m.rank)}
+ if(m.t==='in'){({id:me,code,boss,teacher}=m);$('entry').hidden=true;$('room').hidden=false;$('ctrl').hidden=!boss&&!teacher}
+ if(m.t==='boss'){boss=true;$('ctrl').hidden=false}
+ if(m.t==='room'){R=m;list()}
+ if(m.t==='s')S=m;
+};
+function list(){
+ $('title').textContent=(teacher?'관전 중 · ':'')+'서버 '+srv+' · 방 코드 '+code+' · '+R.users.length+'명';
+ $('mode').textContent='방식: '+MODES[R.mode]+(R.total?' · 총 '+R.total+'명':'');
+ $('level').textContent='컴퓨터 실력: '+['쉬움','보통','어려움'][R.lv];
+ const box=$('list');box.textContent='';
+ const item=([id,name,team],parent)=>{
+  const d=el('div',name+(id===me?' (나)':''),parent);
+  if(R.mode===1&&(boss||teacher)){d.style.cursor='pointer';d.title='눌러서 팀 바꾸기';d.onclick=()=>tx({t:'assign',id})}
+ };
+ if(R.mode===1){
+  const w=el('div','',box);w.className='teams';
+  [0,1,-1].forEach(t=>{const col=el('div','',w);el('b',['파랑팀','빨강팀','미정'][t<0?2:t],col).style.color=TC[t]||'#8a97ab';R.users.filter(u=>u[2]===t).forEach(u=>item(u,col))});
+ }else R.users.forEach(u=>item(u,box));
+ showRank(R.rank);
+}
+const DIR={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'};
+function key(e,d){
+ if(!$('rankModal').hidden){if(d&&e.code==='Escape')closeRank();return}
+ if(e.target.tagName==='INPUT'){if(d&&e.key==='Enter'&&!e.isComposing){const i=e.target.id;if(i==='srv')gate(false);else if(i==='tsrv')gate(true);else enter(teacher?'teacher':'join')};return}
+ const hitKey=e.code==='Enter'||e.code==='NumpadEnter';
+ if(!R||(!DIR[e.code]&&!hitKey))return;
+ e.preventDefault();
+ if(e.repeat)return;
+ const idle=S.s==='lobby'||S.s==='over';
+ if(idle&&d&&hitKey&&(boss||teacher))return tx({t:'start'});
+ if(teacher)return;
+ if(idle&&d&&R.mode===1&&(DIR[e.code]==='l'||DIR[e.code]==='r'))tx({t:'team',v:DIR[e.code]==='r'?1:0});
+ tx(hitKey?{t:'hit',d}:{t:'key',k:DIR[e.code],d});
+}
+addEventListener('keydown',e=>key(e,true));
+addEventListener('keyup',e=>key(e,false));
+addEventListener('blur',()=>{for(const k of 'udlr')tx({t:'key',k,d:false})});
+
+function box(x,y,w,h,r,c){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+function circle(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+function ring(x,y,r,a,b,c,w){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(x,y,r,a,b);g.stroke()}
+function line(a,b,c,d,w,col){g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()}
+function room(){
+ for(let r=0;r<20;r++){
+  box(0,r*32,640,32,0,['#fbe3b0','#f8dca4','#fdeabd'][r%3]);box(0,r*32,640,1.5,0,'#ecc98a');
+  for(let x=(r*97)%160;x<640;x+=160)box(x,r*32,1.5,32,0,'#ecc98a');
+ }
+ g.setTransform(Z,0,0,Z,C*(1-Z),C*(1-Z));
+ const shirts=['#8fbaff','#ff9f99','#94d9a6','#c9adf3','#ffc681','#86d9dc','#b3bdcc','#f7a9cb'];
+ for(let k=0;k<8;k++){
+  g.save();g.translate(C,C);g.rotate(k*Math.PI/4);
+  for(let j=0;j<2;j++){
+   const n=k*2+j,y=j?62:-62;
+   box(338,y-21,32,42,7,'#f2b27a');box(366,y-23,9,46,4,'#e49659');box(340,y-25,26,50,12,shirts[(n*3)%8]);
+   circle(344,y,16,'#7a5440');circle(338,y,8,'#f1c29b');
+   box(300,y-59,31,116,4,'#8fc4e8');box(303,y-56,25,110,3,'#fff1cf');box(309,y+(j?-38:14),15,22,2,shirts[(n+5)%8]);
+  }
+  g.restore();
+ }
+}
+function person(x,y,a,PR,col){
+ g.save();g.translate(x,y);g.rotate(a);g.scale(PR/16,PR/16);g.lineCap='round';
+ for(const s of[-1,1]){
+  line(-4,s*5,-17,s*6,8,'#6f86ac');line(-18,s*6,-20,s*6,8,'#5c6c86');
+  line(3,s*11,12,s*12,7,'#4d6f94');line(3,s*11,12,s*12,5,col);line(14,s*11,17,s*9,6,'#f1c29b');
+ }
+ box(-7,-13,17,26,7,'#4d6f94');box(-5.5,-11.5,14,23,6,col);circle(8,0,8.5,'#7a5440');circle(12,0,5,'#f1c29b');
+ g.restore();
+}
+function text(s,y,size){g.font=size+'px Jua,sans-serif';g.textAlign='center';g.lineWidth=6;g.strokeStyle='#4d6f94';g.strokeText(s,C,y);g.fillStyle='#fff';g.fillText(s,C,y)}
+function draw(){
+ g.setTransform(1,0,0,1,0,0);room();
+ const PR=S.PR,COL=['#ffd23f','#4fd1ff','#8ef06b','#ff8ad8','#e8e8e8','#ffa24c','#b69cff','#5fe0c0'];
+ for(const [id,name,x,y,dx,dy,ch,lock,team] of S.p){
+  const q=pos[id]||(pos[id]={x,y});
+  if(Math.abs(q.x-x)+Math.abs(q.y-y)>60){q.x=x;q.y=y}
+  q.x+=(x-q.x)*.4;q.y+=(y-q.y)*.4;
+  const a=Math.atan2(dy,dx);
+  if(id===me)circle(q.x,q.y,PR+3,'#ffffff80');
+  person(q.x,q.y,a,PR,team<0?COL[Math.abs(id)%8]:TC[team]);
+  ring(q.x,q.y,PR+5,a-1.15,a+1.15,'#fff',3);
+  if(lock){g.setLineDash([5,5]);ring(q.x,q.y,PR+8,0,7,'#ff5a4d',3);g.setLineDash([])}
+  if(ch>=0)ring(q.x,q.y,PR+11,0,Math.min(ch/.4,1)*6.283,ch>=.4?'#ffe100':'#fff',4);
+  g.font=(PR<16?11:14)+'px Jua,sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#fff';g.strokeText(name,q.x,q.y+PR+13);g.fillStyle='#4d6f94';g.fillText(name,q.x,q.y+PR+13);
+ }
+ const [bx,by,bz]=S.b;
+ circle(bx,by,BR,'#00000040');circle(bx,by-bz*.6,BR+bz*.05,'#ff6f61');circle(bx-3,by-bz*.6-3,3,'#ffb3ad');
+ if(S.s==='lobby')text(R?'방 코드 '+code:srv?'방을 만들거나 들어가세요':'서버 코드를 입력하세요',250,R?48:28);
+ if(S.s==='count')text(['가!','가!','고!'][Math.min(2,Math.floor(S.time/.8))],230,80);
+ if(S.msg)text(S.msg,120,24);
+ if(S.s==='over')text(S.result,310,48);
+ requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
